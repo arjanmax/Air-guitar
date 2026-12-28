@@ -63,11 +63,27 @@ const chords={
 '1011':['A sus2',[110,123.47,164.81]],'0111':['E minor 7',[164.81,196,246.94,293.66]],
 '1111':['D sus4',[146.83,196,220]]};
 function enableSound(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();sound=true;soundBtn.textContent='Sound enabled';}
-function release(){voices.forEach(v=>{try{v.stop()}catch(e){}});voices=[];active='';}
+function release(){
+ const now=ctx?.currentTime??0;
+ voices.forEach(v=>{
+  try{
+   v.gain.gain.cancelScheduledValues(now);
+   v.gain.gain.setTargetAtTime(.0001,now,.025);
+   v.osc.stop(now+.14);
+  }catch(e){}
+ });
+ voices=[];active='';
+}
 function sustain(name,notes){
  if(!sound||active===name)return;
  release();active=name;chordLabel.textContent=name.toUpperCase();$('lastNote').textContent=name;
- notes.forEach(hz=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=hz;g.gain.value=.0001;o.connect(g);g.connect(ctx.destination);o.start();g.gain.setTargetAtTime(.065,ctx.currentTime,.04);voices.push(o);});
+ notes.forEach(hz=>{
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='triangle';o.frequency.value=hz;g.gain.value=.0001;
+  o.connect(g);g.connect(ctx.destination);o.start();
+  g.gain.setTargetAtTime(.065,ctx.currentTime,.025);
+  voices.push({osc:o,gain:g});
+ });
 }
 function readFingers(lm){return [8,12,16,20].map((tip,i)=>lm[tip].y<lm[[6,10,14,18][i]].y-.018);}
 function detect(lm){
