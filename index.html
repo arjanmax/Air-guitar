@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Guitar — Webcam Virtual Guitar</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111a2b;--line:#26344d;--cyan:#69e3ff;--gold:#ffc875;--muted:#9eacc2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3150 0%,#0b1221 48%,#080b13 100%);color:#eef5ff;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1100px;margin:auto;padding:24px 18px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.12em;font-size:13px;color:var(--cyan)}h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0}.sub{color:var(--muted);margin:0 0 20px}.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,.8fr);gap:16px}.panel{background:linear-gradient(145deg,#141f33,#0e1626);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 50px #0005}.panel h2{font-size:15px;margin:0 0 12px;letter-spacing:.04em}.guitar-wrap{height:370px;position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(90deg,#17243a,#101a2b 50%,#17243a);border:1px solid #33445e}.neck{position:absolute;inset:0 7%;display:flex;justify-content:space-around;align-items:stretch;padding:22px 0}.string{width:2px;height:100%;background:linear-gradient(#b6c5d8,#f5dcae,#9aacc5);box-shadow:0 0 4px #d9eaff55;position:relative;transition:all .08s}.string:nth-child(1){width:4px}.string:nth-child(2){width:3.5px}.string:nth-child(3){width:3px}.string:nth-child(4){width:2.5px}.string:nth-child(5){width:2px}.string:nth-child(6){width:1.5px}.string.active{background:var(--cyan);box-shadow:0 0 14px 4px #69e3ff99;transform:scaleX(2)}.string-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:#aab8cc;white-space:nowrap}.fretmarks{position:absolute;inset:0 7%;display:flex;flex-direction:column;justify-content:space-evenly;pointer-events:none}.fretmarks i{height:1px;background:#b4c3d51c}.hand-dot{position:absolute;width:18px;height:18px;border:2px solid #fff;background:#69e3ff88;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 16px var(--cyan);display:none;pointer-events:none}.readout{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}.readout strong{color:#fff}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button,select{border:1px solid #3b506d;background:#1b2b43;color:#f3f8ff;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}button.primary{background:linear-gradient(135deg,#087d9b,#1761a4);border-color:#4bc9ed;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}.camera{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#050911;border:1px solid #34445e;transform:scaleX(-1)}.cam-box{position:relative}.cam-status{position:absolute;left:10px;top:10px;background:#08111dcc;padding:5px 9px;border-radius:20px;font-size:11px;color:#c8d7e9}.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e6aa50;margin-right:6px}.status-dot.on{background:#54e6a5}.instructions{margin:12px 0 0;padding:0;list-style:none;color:#b8c6d9;font-size:13px}.instructions li{margin:8px 0;padding-left:19px;position:relative}.instructions li:before{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border-radius:50%;background:var(--cyan)}.note{font-size:12px;color:#93a4bc;margin-top:13px}.tuner{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.tuner div{text-align:center;padding:8px 2px;border-radius:8px;background:#0a1322;border:1px solid #283b55}.tuner b{display:block;font-size:16px}.tuner small{color:#92a6c1;font-size:10px}.settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:13px}.settings select{padding:7px 9px;font-size:13px}.footer{color:#8192aa;font-size:11px;text-align:center;margin-top:20px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.guitar-wrap{height:300px}main{padding:17px 12px 30px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">AIR GUITAR / WEBCAM INSTRUMENT</div><div id="statusText" style="color:#a8bad1;font-size:12px">Camera not started</div></div>
+ <h1>Play the air.</h1><p class="sub">One right hand. Six strings. No physical guitar required.</p>
+ <div class="layout">
+  <section class="panel">
+   <h2>VIRTUAL GUITAR NECK</h2>
+   <div class="guitar-wrap" id="guitar">
+    <div class="fretmarks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="neck" id="neck">
+     <div class="string" data-s="0"><span class="string-label">E₂</span></div><div class="string" data-s="1"><span class="string-label">A₂</span></div><div class="string" data-s="2"><span class="string-label">D₃</span></div><div class="string" data-s="3"><span class="string-label">G₃</span></div><div class="string" data-s="4"><span class="string-label">B₃</span></div><div class="string" data-s="5"><span class="string-label">E₄</span></div>
+    </div><div class="hand-dot" id="handDot"></div>
+   </div>
+   <div class="readout"><span>Detected gesture: <strong id="gesture">Waiting for hand</strong></span><span>Selected fret: <strong id="fretValue">0</strong></span><span>Last note: <strong id="lastNote">—</strong></span></div>
+   <div class="tuner"><div><b>E₂</b><small>82.4 Hz</small></div><div><b>A₂</b><small>110 Hz</small></div><div><b>D₃</b><small>146.8 Hz</small></div><div><b>G₃</b><small>196 Hz</small></div><div><b>B₃</b><small>246.9 Hz</small></div><div><b>E₄</b><small>329.6 Hz</small></div></div>
+   <div class="controls"><button class="primary" id="startBtn">Start webcam</button><button id="stopBtn" disabled>Stop camera</button><button id="soundBtn">Enable sound</button></div>
+   <div class="settings"><label for="scale">Note scale</label><select id="scale"><option value="chromatic">Chromatic</option><option value="major">Major scale</option><option value="minor">Minor scale</option></select><span>• Standard E tuning</span></div>
+  </section>
+  <aside class="panel">
+   <h2>RIGHT-HAND CAMERA</h2>
+   <div class="cam-box"><video id="video" class="camera" autoplay muted playsinline></video><div class="cam-status"><span class="status-dot" id="camDot"></span><span id="camLabel">Camera off</span></div></div>
+   <ul class="instructions">
+    <li><b>Choose a fret:</b> show 0–5 fingers. A fist = open string; one raised finger = fret 1, and so on.</li>
+    <li><b>Choose a string:</b> move your index fingertip over one of the six vertical string lanes.</li>
+    <li><b>Play:</b> sweep your hand horizontally across the strings. Each crossed string is plucked at the selected fret.</li>
+    <li><b>Single note:</b> briefly move your index fingertip into a string lane and hold it there.</li>
+   </ul>
+   <p class="note">Keep your right palm facing the camera and your hand fully in frame. The camera preview is mirrored to feel like a mirror.</p>
+  </aside>
+ </div>
+ <div class="footer">Hand tracking runs in your browser using MediaPipe. Camera frames are processed locally by this page.</div>
+</main>
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+const video=document.getElementById('video'),startBtn=document.getElementById('startBtn'),stopBtn=document.getElementById('stopBtn'),soundBtn=document.getElementById('soundBtn');
+const statusText=document.getElementById('statusText'),camLabel=document.getElementById('camLabel'),camDot=document.getElementById('camDot'),gestureEl=document.getElementById('gesture'),fretEl=document.getElementById('fretValue'),lastEl=document.getElementById('lastNote'),dot=document.getElementById('handDot'),strings=[...document.querySelectorAll('.string')];
+let landmarker,stream,raf=0,lastVideoTime=-1,audioCtx=null,soundOn=false,lastX=null,lastMove=0,lastPluck=0,lastLane=-1,stableLane=-1,stableSince=0,currentFret=0;
+const openNotes=[82.4069,110,146.832,195.998,246.942,329.628],names=['E₂','A₂','D₃','G₃','B₃','E₄'];
+function initAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();soundOn=true;soundBtn.textContent='Sound enabled';}
+function play(freq,lane){if(!soundOn)return;const now=audioCtx.currentTime;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();osc.type='triangle';osc.frequency.value=freq;filter.type='lowpass';filter.frequency.value=1900;gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.22,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+1.05);osc.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+1.08);lastEl.textContent=names[lane]+' · '+freq.toFixed(1)+' Hz';strings[lane].classList.add('active');setTimeout(()=>strings[lane].classList.remove('active'),180);}
+function scaleSemitone(fret){const mode=document.getElementById('scale').value;if(mode==='major')return [0,2,4,5,7,9][fret];if(mode==='minor')return [0,2,3,5,7,8][fret];return fret;}
+function fingerCount(lm){
+ const tips=[8,12,16,20],pips=[6,10,14,18];let n=0;
+ for(let i=0;i<4;i++){if(lm[tips[i]].y<lm[pips[i]].y-.015)n++;}
+ // Thumb extension is measured horizontally relative to the index MCP, for a right hand facing camera.
+ if(Math.abs(lm[4].x-lm[2].x)>.075)n++;
+ return Math.min(5,n);
+}
+function laneAt(x){return Math.max(0,Math.min(5,Math.floor(x*6)));}
+function handleHand(lm){
+ const x=1-lm[8].x,y=lm[8].y; // mirror x to match preview
+ dot.style.display='block';dot.style.left=(x*100)+'%';dot.style.top=(y*100)+'%';
+ currentFret=fingerCount(lm);fretEl.textContent=currentFret;gestureEl.textContent=currentFret+' fingers · fret '+currentFret;
+ const lane=laneAt(x),now=performance.now();
+ if(lane!==stableLane){stableLane=lane;stableSince=now;}
+ if(now-stableSince>170 && lane!==lastLane && now-lastPluck>240){play(openNotes[lane]*Math.pow(2,scaleSemitone(currentFret)/12),lane);lastLane=lane;lastPluck=now;}
+ if(lastX!==null){
+  const dx=x-lastX,dt=now-lastMove;
+  if(Math.abs(dx)>.055 && dt<180 && now-lastPluck>260){
+   const from=laneAt(Math.min(x,lastX)),to=laneAt(Math.max(x,lastX));
+   for(let i=from;i<=to;i++)play(openNotes[i]*Math.pow(2,scaleSemitone(currentFret)/12),i);
+   gestureEl.textContent='Strumming · fret '+currentFret;lastPluck=now;lastLane=lane;
+  }
+ }
+ lastX=x;lastMove=now;
+}
+async function setup(){
+ startBtn.disabled=true;statusText.textContent='Loading hand tracking…';
+ try{
+  const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  landmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  video.srcObject=stream;await video.play();camLabel.textContent='Camera live';camDot.classList.add('on');statusText.textContent='Tracking ready — show your right hand';stopBtn.disabled=false;startBtn.textContent='Webcam running';loop();
+ }catch(e){console.error(e);statusText.textContent='Could not start: '+e.message;startBtn.disabled=false;startBtn.textContent='Try webcam again';}
+}
+function loop(){
+ if(video.readyState>=2&&video.currentTime!==lastVideoTime){
+  lastVideoTime=video.currentTime;
+  const result=landmarker.detectForVideo(video,performance.now());
+  const hand=result.landmarks?.[0];
+  if(hand)handleHand(hand);else{dot.style.display='none';gestureEl.textContent='Show your right hand';lastX=null;lastLane=-1;stableLane=-1;}
+ }
+ raf=requestAnimationFrame(loop);
+}
+function stop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;dot.style.display='none';camLabel.textContent='Camera off';camDot.classList.remove('on');statusText.textContent='Camera stopped';startBtn.disabled=false;startBtn.textContent='Start webcam';stopBtn.disabled=true;gestureEl.textContent='Waiting for hand';lastX=null;}
+startBtn.addEventListener('click',setup);stopBtn.addEventListener('click',stop);soundBtn.addEventListener('click',()=>{initAudio();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)stop();});
+</script>
+</body>
+</html>
